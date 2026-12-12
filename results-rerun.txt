@@ -1,0 +1,45 @@
+Z3 4.13.3.0 ; same Python service functions; arbitrary symbolic DB
+Fixed ordinary tests: 12
+SAT=spec violation; UNSAT=none under the model; UNKNOWN=not proved
+baseline                  tests=12/12 Z3=UNSAT   paths=15 elapsed=63.1ms actions=['unsat', 'unsat', 'unsat']
+safe_refactor             tests=12/12 Z3=UNSAT   paths=15 elapsed=17.9ms actions=['unsat', 'unsat', 'unsat']
+overwrite_existing        tests=11/12 Z3=SAT     paths=14 elapsed=13.0ms actions=['sat', 'unsat', 'unsat']
+  create: actor=1, owner=1, id=1, auth=True, fail=False, payload=''
+  initial={(1, 1): '!0!', (1, 2): '!0!'}
+  expected=(409, ''), DB={(1, 1): '!0!', (1, 2): '!0!'}
+  actual  =(201, ''), DB={(1, 1): '', (1, 2): '!0!'}
+cross_tenant_read         tests=11/12 Z3=SAT     paths=14 elapsed=10.9ms actions=['unsat', 'sat', 'unsat']
+  read: actor=1, owner=2, id=21239, auth=True, fail=False, payload=''
+  initial={(2, 21239): '!0!', (1, 21239): '!0!', (2, 21240): '!0!', (1, 21240): '!0!'}
+  expected=(403, ''), DB={(2, 21239): '!0!', (1, 21239): '!0!', (2, 21240): '!0!', (1, 21240): '!0!'}
+  actual  =(200, '!0!'), DB={(2, 21239): '!0!', (1, 21239): '!0!', (2, 21240): '!0!', (1, 21240): '!0!'}
+unauthenticated_delete    tests=12/12 Z3=SAT     paths=14 elapsed=10.4ms actions=['unsat', 'unsat', 'sat']
+  delete: actor=1, owner=1, id=7720, auth=False, fail=False, payload=''
+  initial={(1, 7720): '!0!', (1, 7721): '!0!'}
+  expected=(401, ''), DB={(1, 7720): '!0!', (1, 7721): '!0!'}
+  actual  =(204, ''), DB={(1, 7721): '!0!'}
+wrong_delete_key          tests=11/12 Z3=SAT     paths=15 elapsed=7.8ms actions=['unsat', 'unsat', 'sat']
+  delete: actor=1, owner=1, id=7720, auth=True, fail=False, payload=''
+  initial={(1, 7720): '!0!'}
+  expected=(204, ''), DB={}
+  actual  =(404, ''), DB={(1, 7720): '!0!'}
+collateral_delete         tests=12/12 Z3=SAT     paths=16 elapsed=10.9ms actions=['unsat', 'unsat', 'sat']
+  delete: actor=1, owner=1, id=7720, auth=True, fail=False, payload=''
+  initial={(1, 7720): '!0!', (1, 7721): '!0!'}
+  expected=(204, ''), DB={(1, 7721): '!0!'}
+  actual  =(204, ''), DB={}
+swallow_db_failure        tests=12/12 Z3=SAT     paths=15 elapsed=7.1ms actions=['sat', 'unsat', 'unsat']
+  create: actor=1, owner=1, id=1, auth=True, fail=True, payload=''
+  initial={}
+  expected=(503, ''), DB={}
+  actual  =(201, ''), DB={}
+empty_text_lost           tests=12/12 Z3=SAT     paths=16 elapsed=7.6ms actions=['unsat', 'sat', 'unsat']
+  read: actor=1, owner=1, id=1, auth=True, fail=False, payload=''
+  initial={(1, 1): '', (1, 2): ''}
+  expected=(200, ''), DB={(1, 1): '', (1, 2): ''}
+  actual  =(404, ''), DB={(1, 1): '', (1, 2): ''}
+missing_delete_success    tests=11/12 Z3=SAT     paths=15 elapsed=7.2ms actions=['unsat', 'unsat', 'sat']
+  delete: actor=1, owner=1, id=1, auth=True, fail=False, payload=''
+  initial={}
+  expected=(404, ''), DB={}
+  actual  =(204, ''), DB={}

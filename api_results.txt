@@ -1,0 +1,4 @@
+post 201 {"status":201}
+get 200 {"data":"メモ"}
+delete 204 
+get 404 {"status":404}
